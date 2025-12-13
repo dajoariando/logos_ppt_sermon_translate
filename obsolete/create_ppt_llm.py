@@ -19,15 +19,24 @@ def create_ppt_llm(input_file, output_file):
     # text_eng = parse_txt(input_file) # uses a newline character as page separator
     text_eng = parse_txt_dual_enter(input_file) # uses two newline characters as page separator
 
-    # add the text to the presentation
+    # translate all text first
+    translations_indo = []
     for i in range(len(text_eng)):
         translation_indo = translate_chatgpt(text_eng[i]) # translate using ChatGPT (requires API access)
         # translation_indo = translate_ollama(text_eng[i]) # translate using Ollama (requires local server)
-        prs = add_page(prs, translation_indo, text_eng[i]) # add a line to the presentation and comment to comment section
+        translations_indo.append(translation_indo)
 
-        # Calculate and print the process percentage
-        percentage = (i+1) / len(text_eng) * 100
-        print(f"Progress:{percentage:3.0f} %")
+        # Calculate and print the translation progress percentage
+        percentage = (i + 1) / len(text_eng) * 100
+        print(f"Translation progress:{percentage:3.0f} %")
+
+    # add the text to the presentation in a second loop
+    for i in range(len(text_eng)):
+        prs = add_page(prs, translations_indo[i], text_eng[i]) # add a line to the presentation and comment to comment section
+
+        # Calculate and print the presentation creation progress percentage
+        percentage = (i + 1) / len(text_eng) * 100
+        print(f"Presentation progress:{percentage:3.0f} %")
 
     # save the file
     prs.save(output_file)
