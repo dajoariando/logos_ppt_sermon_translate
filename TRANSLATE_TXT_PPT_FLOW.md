@@ -27,8 +27,8 @@ Names used below:
   re-run the checkpoint, or go back from phase 2 to phase 1).
 
 Worked example: `samples/input_sample_cover.txt` → `output/input_sample_cover.csv` →
-`output/input_sample_cover.pptx`. (There is no reference answer in `samples/`:
-`samples/input_sample_luke24_cover.csv` is a different sermon, used to test the deck builder.)
+`output/input_sample_cover.pptx`. (There is no reference answer in `samples/`: the CSV is always made by
+you, following this file.)
 
 ## 0. Setup (once)
 
@@ -235,9 +235,10 @@ Rules for verse rows:
     | `“Are you crazy?  He’s in prison, get back here so we can pray for Him to be released.”` | translation |
     | `#VERSE: Acts 12:15 \| When she kept insisting that it was so, they said, “It must be his angel.”` | `#VERSE: Kisah Para Rasul 12:15 \| Akan tetapi ia tetap mengatakan, bahwa benar-benar demikian. Kata mereka: "Itu malaikatnya." (TB)` |
 
-On the slide, the deck puts the verse number from the reference (e.g. superscript **12:2**) before the
-column 2 text, and column 1 below it keeps its own number (`2 He had James…`). Both numbers showing is
-expected.
+On the slide, both texts (the black verse and the blue verse below it) start with the same superscript
+**verse number only** (e.g. **2**, not 12:2), taken from the reference. The verse number or address the
+preacher wrote at the start of column 1 (`2 `, `vs.1-3 `, `v. 24 `, `23. `) is hidden on the slide; it stays
+in the CSV (golden rule) and in the speaker notes. So keep it in column 1 as usual — don't remove it.
 
 Example (English TXT):
 

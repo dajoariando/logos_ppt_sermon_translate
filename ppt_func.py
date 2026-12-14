@@ -106,12 +106,44 @@ def add_page (prs, input_text, input_notes):
 
 def verse_number(reference):
     """
-    Returns the chapter:verse part at the end of a Bible reference,
-    e.g. "2 Korintus 5:21" -> "5:21", "Roma 5:1-11" -> "5:1-11", "Acts 12" -> "12".
-    Returns "" if the reference does not end in a number.
+    Returns only the verse number(s) at the end of a Bible reference, without the chapter:
+    "2 Korintus 5:21" -> "21", "Roma 5:1-11" -> "1-11", "Kej 3:15-4:2" -> "15-4:2".
+    Returns "" if the reference has no verse (e.g. a whole chapter, "Acts 12").
     """
-    match = re.search(r"(\d+(?::\d+)?(?:\s*[-–]\s*\d+(?::\d+)?)?)\s*:?\s*$", reference)
-    return match.group(1) if match else ""
+    match = re.search(r"\d+:(\d+(?:\s*[-–]\s*\d+(?::\d+)?)?)\s*:?\s*$", reference)
+    return re.sub(r"\s*([-–])\s*", r"\1", match.group(1)) if match else ""
+
+
+def strip_verse_number(text, number):
+    """
+    Removes the verse number or address the preacher wrote in front of a verse, so the slide
+    can show the superscript number instead: "2 He had James" -> "He had James",
+    "vs.1-3 It was", "Vs. 4-5 After", "v. 24 But", "23. because" -> the text after it.
+    An address (v., vs., vv.) is always removed; a bare number only when it is this verse's
+    first number (so text that starts with another number is kept).
+    """
+    address = re.match(r"^\s*v{1,2}s?\.?\s*\d+(?:\s*[-–]\s*\d+)?\.?\s+", text, re.IGNORECASE)
+    if address:
+        return text[address.end():]
+    first = re.match(r"\d+", number)
+    bare = re.match(r"^\s*(\d+)\.?\s+", text)
+    if first and bare and bare.group(1) == first.group(0):
+        return text[bare.end():]
+    return text
+
+
+def _add_verse_number_run(paragraph, number, color, italic=False):
+    """Superscript verse number (bold, small caps), as in example.pptx slide 18."""
+    run = paragraph.add_run()
+    run.text = number + " "
+    run.font.bold = True
+    run.font.italic = italic
+    run.font.size = Pt(CONTENT_FONT_SIZE)
+    run.font.name = 'Aptos'
+    run.font.color.rgb = color
+    run.font._rPr.set("cap", "small")
+    run.font._rPr.set("baseline", "30000")  # superscript
+    return run
 
 
 def add_verse_page(prs, reference, verse_text, original_reference="",
@@ -120,10 +152,14 @@ def add_verse_page(prs, reference, verse_text, original_reference="",
     Adds a Bible verse slide in the format of samples/example.pptx (slide 18):
 
         2 Korintus 5:21:
-        <sup><b>5:21</b></sup> Dia yang tidak mengenal dosa ...     (slide language)
+        <sup><b>21</b></sup> Dia yang tidak mengenal dosa ...          (slide language, black)
 
-        God made Him who knew no sin ...                           (original language,
-                                                                    italic, blue)
+        <sup><b>21</b></sup> God made Him who knew no sin ...          (original language,
+                                                                        italic, blue)
+
+    Both texts start with the same superscript verse number (verse only, no chapter).
+    A verse number or address the preacher wrote at the start of original_text
+    ("2 ", "vs.1-3 ", "v. 24 ", "23. ") is not shown on the slide (it stays in the notes).
 
     Args:
         prs (Presentation): A python-pptx Presentation object.
@@ -140,36 +176,33 @@ def add_verse_page(prs, reference, verse_text, original_reference="",
     """
     slide, text_frame = _add_content_textbox(prs)
     text_frame.word_wrap = True
+    number = verse_number(reference) or verse_number(original_reference)
 
-    # 1) reference line, then verse number (bold, small caps, superscript) + verse text
+    # 1) reference line, then verse number (superscript) + verse text, in black
     paragraph = text_frame.paragraphs[0]
     if reference:
         paragraph.add_run().text = reference.rstrip(":").strip() + ":"
         paragraph.add_line_break()
-    number = verse_number(reference)
     if number:
-        number_run = paragraph.add_run()
-        number_run.text = number + " "
-        number_run.font.bold = True
-        number_run.font.size = Pt(CONTENT_FONT_SIZE)
-        number_run.font.name = 'Aptos'
-        number_run.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-        number_run.font._rPr.set("cap", "small")
-        number_run.font._rPr.set("baseline", "30000")  # superscript
+        _add_verse_number_run(paragraph, number, RGBColor(0x00, 0x00, 0x00))
     paragraph.add_run().text = verse_text
 
-    # 2) blank line + 3) original-language verse in italic blue
+    # 2) blank line + 3) original-language verse in italic blue, same superscript number
     if original_text:
         text_frame.add_paragraph()
         original = text_frame.add_paragraph()
+        shown_text = original_text
+        if number:
+            _add_verse_number_run(original, number, VERSE_ORIGINAL_COLOR, italic=True)
+            shown_text = strip_verse_number(original_text, number)
         original_run = original.add_run()
-        original_run.text = original_text
+        original_run.text = shown_text
         original_run.font.italic = True
         original_run.font.color.rgb = VERSE_ORIGINAL_COLOR
 
     _format_content_paragraphs(text_frame)
 
-    # add notes
+    # add notes (unchanged column 1 text, including the preacher's verse numbers)
     if notes is None:
         notes = " ".join(part for part in (original_reference.strip(), original_text.strip()) if part)
     slide.notes_slide.notes_text_frame.text = notes
