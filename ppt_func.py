@@ -119,10 +119,11 @@ def strip_verse_number(text, number):
     Removes the verse number or address the preacher wrote in front of a verse, so the slide
     can show the superscript number instead: "2 He had James" -> "He had James",
     "vs.1-3 It was", "Vs. 4-5 After", "v. 24 But", "23. because" -> the text after it.
-    An address (v., vs., vv.) is always removed; a bare number only when it is this verse's
-    first number (so text that starts with another number is kept).
+    Indonesian addresses too: "ay. 1-3 Kira-kira", "Ayat 24 Maka" -> the text after it.
+    An address (v., vs., vv., ay., ayat) is always removed; a bare number only when it is this
+    verse's first number (so text that starts with another number is kept).
     """
-    address = re.match(r"^\s*v{1,2}s?\.?\s*\d+(?:\s*[-–]\s*\d+)?\.?\s+", text, re.IGNORECASE)
+    address = re.match(r"^\s*(?:v{1,2}s?\.?|ay\.|ayat)\s*\d+(?:\s*[-–]\s*\d+)?\.?\s+", text, re.IGNORECASE)
     if address:
         return text[address.end():]
     first = re.match(r"\d+", number)

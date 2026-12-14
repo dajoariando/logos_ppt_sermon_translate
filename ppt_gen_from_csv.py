@@ -20,7 +20,7 @@ Arguments:
 If no arguments are given, file dialogs open to select both files
 (the save dialog starts in the output folder).
 Example:
-    python ppt_gen_from_csv.py output/input_sample_cover.csv sermon.pptx
+    python ppt_gen_from_csv.py output/sample_eng.csv sermon.pptx
     -> output/sermon.pptx
 """
 import csv

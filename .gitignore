@@ -2,6 +2,7 @@ openaikey.txt
 *.pptx
 *.ppt
 .venv/
+.venv.broken/
 .vscode/
 __pycache__/
 *.pyc
