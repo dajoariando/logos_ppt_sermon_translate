@@ -22,14 +22,16 @@ pip list
 
 ## Run scripts
 
-`run_ppt_csv.py` turns a two-column CSV into a 16:9 PowerPoint deck, one slide per row:
+`ppt_gen_from_csv.py` turns a two-column CSV into a 16:9 PowerPoint deck, one slide per row:
 
 - column 0: English text
 - column 1: Indonesian translation
 
 ```sh
-python run_ppt_csv.py samples/input_sample.csv output.pptx
+python ppt_gen_from_csv.py samples/input_sample.csv output.pptx
 ```
+
+The deck is always saved in the `output/` folder (created automatically), e.g. `output/output.pptx`. The output name is optional; without it the input file name is used (`output/input_sample.pptx`).
 
 ### Optional cover page
 
@@ -44,9 +46,11 @@ If the first rows of the CSV (up to 4) contain `#TITLE:`, `#VERSE:`, `#SPEAKER:`
 
 As with content rows, the Indonesian (second column) is shown on the slide and the English title and verse (first column) go into the speaker notes. Each marker is optional; content slides start at the first row without a marker. Example: `samples/input_sample_cover.csv`.
 
-If you run it without arguments, file dialogs open so you can pick the input CSV and the output file.
+If you run it without arguments, file dialogs open so you can pick the input CSV and the output file (the save dialog starts in `output/`).
 
-Files used: `run_ppt_csv.py` -> `create_ppt_csv.py` -> `add_page.py` (`add_page`, `add_cover_page`), `translate_csv.py`.
+Files used:
+- `ppt_gen_from_csv.py`: reads the CSV (cover rows and content rows), builds the deck, and handles the command line / file dialogs.
+- `ppt_func.py`: all PowerPoint functions (`new_presentation`, `add_cover_page`, `add_page`).
 The older LLM/ChatGPT pipeline (`run_ppt_llm.py` and its helpers) is kept in `obsolete/` and is no longer maintained.
 
 ### Run precompiled binary (Windows only)
@@ -54,8 +58,10 @@ The older LLM/ChatGPT pipeline (`run_ppt_llm.py` and its helpers) is kept in `ob
 If you are using Windows, you can run the precompiled binary located in the `dist` folder:
 
 ```sh
-.\dist\run_ppt_csv.exe ../samples/input_sample.csv ./output.pptx
+.\dist\ppt_gen_from_csv.exe ../samples/input_sample.csv output.pptx
 ```
+
+A rebuilt `.exe` saves into an `output` folder next to the `.exe` (e.g. `dist\output\output.pptx`).
 
 ## Clean up
 To deactivate the virtual environment:
@@ -72,5 +78,5 @@ deactivate
 
 ## Create standalone application (tested in Windows)
 ```sh
-pyinstaller --onefile run_ppt_csv.py
+pyinstaller --onefile ppt_gen_from_csv.py
 ```

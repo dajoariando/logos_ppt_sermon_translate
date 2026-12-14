@@ -10,3 +10,6 @@ dist/openaikey.txt
 dist/*.ppt
 dist/*.pptx
 *.spec
+output/
+bible/*
+!bible/.gitkeep

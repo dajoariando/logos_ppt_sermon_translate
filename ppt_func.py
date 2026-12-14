@@ -1,5 +1,31 @@
+"""
+PowerPoint helpers (python-pptx): create a 16:9 presentation and add cover and
+content slides to it.
+"""
+from pptx import Presentation
 from pptx.util import Cm, Pt
 from pptx.enum.text import MSO_VERTICAL_ANCHOR, PP_ALIGN
+
+
+def new_presentation(author="David Ariando"):
+    """
+    Creates an empty 16:9 (33.867 cm x 19.05 cm) presentation.
+
+    Args:
+        author (str): Value for the file's Author property.
+
+    Returns:
+        Presentation: A new python-pptx Presentation object with no slides.
+    """
+    prs = Presentation()
+    prs.core_properties.author = author
+
+    # set slide size to 16:9 format
+    prs.slide_width = 12192000
+    prs.slide_height = 6858000
+
+    return prs
+
 
 def add_page (prs, input_text, input_notes):
     """
