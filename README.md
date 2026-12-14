@@ -33,6 +33,8 @@ python ppt_gen_from_csv.py samples/input_sample.csv output.pptx
 
 The deck is always saved in the `output/` folder (created automatically), e.g. `output/output.pptx`. The output name is optional; without it the input file name is used (`output/input_sample.pptx`).
 
+The CSV can be saved as UTF-8 (e.g. Excel "CSV UTF-8") or Windows-1252 (Excel "CSV"); the encoding is detected automatically, on Windows and macOS. Prefer UTF-8: Windows-1252 cannot store every character.
+
 ### Optional cover page
 
 If the first rows of the CSV (up to 4) contain `#TITLE:`, `#VERSE:`, `#SPEAKER:` or `#DATE:` markers, they become a cover slide (title at the top, verse in the center, speaker/date at the bottom) instead of content slides:
@@ -46,11 +48,21 @@ If the first rows of the CSV (up to 4) contain `#TITLE:`, `#VERSE:`, `#SPEAKER:`
 
 As with content rows, the Indonesian (second column) is shown on the slide and the English title and verse (first column) go into the speaker notes. Each marker is optional; content slides start at the first row without a marker. Example: `samples/input_sample_cover.csv`.
 
+### Bible verse slides
+
+After the cover, a row with `#VERSE: <reference> | <verse text>` becomes a verse slide (like slide 18 of `samples/example.pptx`) instead of a normal content slide:
+
+```
+"#VERSE: 1 Cor 15:20 | Christ has been raised from the dead...","#VERSE: 1 Korintus 15:20 | Kristus telah dibangkitkan dari antara orang mati..."
+```
+
+The slide shows the column 2 reference and verse on top (with the verse number in bold superscript), and the column 1 verse below it in italic blue. The column 1 reference and verse also go into the speaker notes. Put a cell in double quotes if it contains a comma. Example: row 28 of `samples/input_sample_cover.csv`.
+
 If you run it without arguments, file dialogs open so you can pick the input CSV and the output file (the save dialog starts in `output/`).
 
 Files used:
 - `ppt_gen_from_csv.py`: reads the CSV (cover rows and content rows), builds the deck, and handles the command line / file dialogs.
-- `ppt_func.py`: all PowerPoint functions (`new_presentation`, `add_cover_page`, `add_page`).
+- `ppt_func.py`: all PowerPoint functions (`new_presentation`, `add_cover_page`, `add_page`, `add_verse_page`).
 The older LLM/ChatGPT pipeline (`run_ppt_llm.py` and its helpers) is kept in `obsolete/` and is no longer maintained.
 
 ### Run precompiled binary (Windows only)
