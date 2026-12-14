@@ -4,15 +4,16 @@ from create_ppt_csv import create_ppt_csv
 import tkinter as tk
 from tkinter import filedialog
 """
-This script converts a CSV file into a PowerPoint presentation.
+This script converts a two-column CSV file into a 16:9 PowerPoint presentation,
+one slide per row (column 0: English text, column 1: Indonesian translation).
 Usage:
-    python run_ppt_csv.py <openaikey_txt> <input_csv> <output_pptx>
+    python run_ppt_csv.py <input_csv> <output_pptx>
 Arguments:
-    <openaikey_txt> Path to the text file containing the OpenAI API key.
     <input_csv>     Path to the input CSV file.
     <output_pptx>   Path to the output PowerPoint file.
+If the arguments are omitted, file dialogs open to select both files.
 Example:
-    python run_ppt_csv.py openai_key.txt input_sample.csv output_csv.pptx
+    python run_ppt_csv.py samples/input_sample.csv output_csv.pptx
 """
 
 def main():
