@@ -1,3 +1,4 @@
 python-pptx
 pandas
 pyinstaller
+access-parser

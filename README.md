@@ -1,3 +1,15 @@
+> **AI assistants:** to turn a sermon `.txt` (English or Indonesian) into a translated PowerPoint
+> (translation + Bible-verse labeling + building the deck), follow
+> [`TRANSLATE_TXT_PPT_FLOW.md`](TRANSLATE_TXT_PPT_FLOW.md).
+> Verses are looked up with `bible_lookup.py` in the e-Sword modules in `bible/`.
+
+## Workflow
+
+```
+sermon.txt --(AI phase 1: cut into slides, label verses)--> output/<name>_phase1.csv --(checkpoint)-->
+           --(AI phase 2: translate)--> output/<name>.csv --(ppt_gen_from_csv.py)--> output/<name>.pptx
+```
+
 # Setup
 
 ### For Linux/MacOS
@@ -46,7 +58,7 @@ If the first rows of the CSV (up to 4) contain `#TITLE:`, `#VERSE:`, `#SPEAKER:`
 #DATE: 29 December 2024,#DATE: 29 Desember 2024
 ```
 
-As with content rows, the Indonesian (second column) is shown on the slide and the English title and verse (first column) go into the speaker notes. Each marker is optional; content slides start at the first row without a marker. Example: `samples/input_sample_cover.csv`.
+As with content rows, the Indonesian (second column) is shown on the slide and the English title and verse (first column) go into the speaker notes. Each marker is optional; content slides start at the first row without a marker. Example: `samples/input_sample_luke24_cover.csv`.
 
 ### Bible verse slides
 
@@ -56,13 +68,15 @@ After the cover, a row with `#VERSE: <reference> | <verse text>` becomes a verse
 "#VERSE: 1 Cor 15:20 | Christ has been raised from the dead...","#VERSE: 1 Korintus 15:20 | Kristus telah dibangkitkan dari antara orang mati..."
 ```
 
-The slide shows the column 2 reference and verse on top (with the verse number in bold superscript), and the column 1 verse below it in italic blue. The column 1 reference and verse also go into the speaker notes. Put a cell in double quotes if it contains a comma. Example: row 28 of `samples/input_sample_cover.csv`.
+The slide shows the column 2 reference and verse on top (with the verse number in bold superscript), and the column 1 verse below it in italic blue. The column 1 reference and verse also go into the speaker notes. Put a cell in double quotes if it contains a comma. Example: row 28 of `samples/input_sample_luke24_cover.csv`.
 
 If you run it without arguments, file dialogs open so you can pick the input CSV and the output file (the save dialog starts in `output/`).
 
 Files used:
 - `ppt_gen_from_csv.py`: reads the CSV (cover rows and content rows), builds the deck, and handles the command line / file dialogs.
 - `ppt_func.py`: all PowerPoint functions (`new_presentation`, `add_cover_page`, `add_page`, `add_verse_page`).
+- `bible_lookup.py`: looks up verses in `bible/` (ITB, NIV, NLT), used by the AI step: `python bible_lookup.py "Acts 12:1-3" --bible itb`.
+- `TRANSLATE_TXT_PPT_FLOW.md`: instructions for an AI to go from a sermon `.txt` to the translated `.pptx` (via the CSV).
 The older LLM/ChatGPT pipeline (`run_ppt_llm.py` and its helpers) is kept in `obsolete/` and is no longer maintained.
 
 ### Run precompiled binary (Windows only)
